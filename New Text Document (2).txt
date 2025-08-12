@@ -1,0 +1,78 @@
+
+cd ~
+mkdir train_cron
+cd train_cron
+nano intermediate_scraping.py
+
+1. Pastikan db telah terhapus (Windows Powershell)
+
+psql --username developer --dbname booksdb
+supersecretpassword
+
+\dt (cek table)
+
+Selanjutnya drop table
+DROP TABLE bookstoscrape;
+
+2. masuk ke env
+Buat env. 
+python3 -m venv .env
+source .env/bin/activate
+
+3. pip install -r requirements.txt
+
+4. chmod +x intermediate_scraping.py
+
+5. python3 setup_cron.py
+6. crontab -l
+
+
+sudo service cron start
+
+sudo service cron status
+
+7. psql --username developer --dbname booksdb
+supersecretpassword
+\dt
+SELECT * FROM bookstoscrape;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+crontab -e
+
+python3 setup_cron.py
+
+sudo service cron start
+sudo service cron status
+
+Tunggu 3-5 menit.
+
+Cek isi log:
+
+cat /home/san-limbong/train_cron/cron.log
+
+atau live monitoring:
+
+tail -f /home/san-limbong/train_cron/cron.log
+
+
+
+
+
+
+
+
+
+

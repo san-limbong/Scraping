@@ -1,0 +1,165 @@
+Oke, saya buatkan alurnya dari **nol** sampai bisa cek isi tabel `bookstoscrape` dengan user `developer`.
+
+cd ~
+mkdir train_cron
+cd train_cron
+nano intermediate_scraping.py
+
+---
+
+## **Tahapan Lengkap Membuat Database & User di PostgreSQL**
+
+```bash
+# Masuk ke PostgreSQL sebagai superuser
+psql --username postgres
+```
+
+```sql
+-- 1. Buat user developer dengan password
+CREATE USER developer WITH PASSWORD 'supersecretpassword';
+
+-- 2. Buat database booksdb dengan owner developer
+CREATE DATABASE booksdb OWNER developer;
+
+-- 3. Beri semua hak akses ke developer
+GRANT ALL PRIVILEGES ON DATABASE booksdb TO developer;
+
+-- 4. (Opsional) Ubah owner database jika diperlukan
+ALTER DATABASE booksdb OWNER TO developer;
+```
+
+```sql
+-- Keluar dari psql
+\q
+```
+
+---
+
+## **Login ke Database sebagai developer**
+
+```bash
+psql --username developer --dbname booksdb
+# Password: supersecretpassword
+```
+
+```sql
+-- Cek daftar tabel
+\dt
+
+-- Lihat isi tabel bookstoscrape
+SELECT * FROM bookstoscrape;
+```
+
+---
+
+Kalau mau, nanti saya bisa tambahkan juga **step verifikasi koneksi** dari script Python untuk memastikan `developer` benar-benar bisa insert data ke `booksdb` sebelum dijalankan oleh cron.
+
+
+
+Oke, aku rekap langkah-langkahnya biar rapi dan urut.
+
+---
+
+## **Tahapan Menjalankan Scraping dengan Cron di WSL + PostgreSQL**
+
+### **1. Persiapan Project Folder**
+
+```bash
+cd ~
+mkdir train_cron
+cd train_cron
+nano intermediate_scraping.py
+```
+
+> Simpan script scraping di `intermediate_scraping.py`.
+
+---
+
+### **2. Pastikan Database Bersih (Windows Powershell)**
+
+```powershell
+psql --username developer --dbname booksdb
+# masukkan password: supersecretpassword
+
+\dt  -- cek tabel yang ada
+DROP TABLE bookstoscrape;  -- hapus tabel jika ada
+\q   -- keluar
+```
+
+---
+
+### **3. Buat Virtual Environment di WSL**
+
+```bash
+python3 -m venv .env
+source .env/bin/activate
+```
+
+---
+
+### **4. Install Requirements**
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+### **5. Jadikan Script Bisa Dieksekusi**
+
+```bash
+chmod +x intermediate_scraping.py
+```
+
+---
+
+### **6. Tambahkan Cron Job**
+
+```bash
+python3 setup_cron.py
+crontab -l  # cek apakah job sudah terdaftar
+```
+
+---
+
+### **7. Jalankan Cron Service**
+
+```bash
+sudo service cron start
+sudo service cron status
+```
+
+---
+
+### **8. Cek Hasil di Database (Setelah Cron Berjalan)**
+
+Tunggu **3–5 menit** agar cron melakukan scraping dan simpan ke DB.
+
+```bash
+psql --username developer --dbname booksdb
+# masukkan password: supersecretpassword
+
+\dt                           -- lihat daftar tabel
+SELECT * FROM bookstoscrape;  -- lihat data
+\q
+```
+
+---
+
+### **9. Monitoring Log Cron**
+
+* **Cek isi log sekali:**
+
+```bash
+cat /home/san-limbong/train_cron/cron.log
+```
+
+* **Live monitoring log:**
+
+```bash
+tail -f /home/san-limbong/train_cron/cron.log
+```
+
+---
+
+Kalau mau, aku bisa tambahkan **blok pengecekan koneksi PostgreSQL di awal script** biar ketahuan cepat kalau Cron gagal karena database tidak nyala. Itu bakal menghemat waktu debugging.

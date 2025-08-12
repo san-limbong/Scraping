@@ -1,0 +1,21 @@
+# Pastikan DB sudah tersedia di PostgreSQL
+psql --username developer --dbname dicodingdb
+* password: supersecretpassword
+
+# Tambahkan Cron Job
+python3 setup_cron.py
+
+# Instalasi library yg diperlukan
+pip install -r requirements.txt
+
+# Menjalankan skrip
+python3 main.py
+
+# Menjalankan unit test pada folder tests
+python3 -m pytest test -v --cov --cov-report=html
+
+# Menjalankan test coverage pada folder tests
+coverage run -m unittest discover test
+
+# Url Google Sheets:
+https://docs.google.com/spreadsheets/d/1OSV7BLq3wUNARix1MkgcQnafl2aBGjhqcAxt8nFdC78/edit?gid=0#gid=0
